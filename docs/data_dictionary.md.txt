@@ -1,0 +1,119 @@
+Smart Library Circulation and Reservation System
+
+Data Dictionary – Phase II
+
+This document describes the five tables in the logical database design. The design is based on the UIUC Interlibrary Loan Lending dataset (2009–2013).
+
+Oracle data types and sizes will be finalized during Phase IV.
+
+1. BORROWER_INSTITUTION
+
+Stores information about borrowing institutions.
+
+Column| Key| Meaning| Required?| Unique?
+Borrower_Code| PK| Original borrower institution code| Yes| Yes
+Library_Type| —| Type of borrowing library| No| No
+Borrower_State_Abbrev| —| State abbreviation| No| No
+Borrower_State_Name| —| Full state name| No| No
+Borrower_Country| —| Country of the institution| No| No
+Borrower_Region| —| Geographic region of the institution| No| No
+ILL_Circulation_2009_2013| —| Interlibrary-loan circulation measure| No| No
+Total_Circulation_2009_2013| —| Total circulation measure| No| No
+Local_Circulation_2009_2013| —| Local circulation measure| No| No
+Total_OCLC_Library_Holdings| —| Total OCLC library holdings| No| No
+
+2. ILL_TRANSACTION
+
+Stores each interlibrary-loan transaction.
+
+Column| Key| Meaning| Required?| Unique?
+ILL_Record_Number| PK| Unique original transaction number| Yes| Yes
+ILL_Date| —| Date or month of the transaction| No| No
+ILL_Year| —| Year of the transaction| No| No
+Borrower_Code| FK| Institution that requested the item| Yes| No
+Publication_ID| FK| Publication involved in the transaction| Yes| No
+Photocopy_Flag| —| Indicates whether the request was for a photocopy| No| No
+Maximum_Cost| —| Maximum cost accepted| No| No
+Lending_Charges| —| Lending charges recorded| No| No
+Article_Citation| —| Article citation details| No| No
+Citation_Date| —| Date in the citation| No| No
+Citation_Number| —| Number in the citation| No| No
+Citation_Pages| —| Page information in the citation| No| No
+Citation_Volume| —| Volume information in the citation| No| No
+Received_Before_This_Month| —| Previous-month receipt indicator| No| No
+Received_This_Month| —| Current-month receipt indicator| No| No
+Lender_Received_Date| —| Date lender received the request| No| No
+Lender_Filled_Date| —| Date lender filled the request| No| No
+Lender_Unfilled_Date| —| Date lender recorded the request as unfilled| No| No
+Borrower_Completed_Date| —| Date borrower completed the transaction| No| No
+
+3. PUBLICATION
+
+Stores bibliographic information about publications.
+
+Column| Key| Meaning| Required?| Unique?
+Publication_ID| PK| Generated publication identifier| Yes| Yes
+OCLC_Number| —| Original OCLC publication number| No| No
+OCLC_Number_With_Volume| —| OCLC number combined with volume information| No| No
+Title| —| Publication title| No| No
+Format| —| Publication format| No| No
+Author_ID| FK| Links to the author table| No| No
+Imprint_ID| FK| Links to the imprint table| No| No
+Call_Number_Congress_Other| —| Congress or other call number| No| No
+LC_Class| —| Library of Congress classification| No| No
+LC_Subject| —| Library of Congress subject| No| No
+Call_Number_Dewey| —| Dewey classification number| No| No
+Call_Number_Medicine| —| Medical call number| No| No
+Language| —| Publication language code| No| No
+Language_Region| —| Language region| No| No
+Language_Category| —| CTL/LCTL/N/A classification| No| No
+Language_Group| —| ENG/NON-ENG/N/A classification| No| No
+ISBN| —| International Standard Book Number| No| No
+ISSN| —| International Standard Serial Number| No| No
+Dissertation_Notes| —| Dissertation-related notes| No| No
+Series_Notes| —| Publication series notes| No| No
+Electronic_Link| —| Electronic resource link| No| No
+
+4. AUTHOR
+
+Stores author information separately.
+
+Column| Key| Meaning| Required?| Unique?
+Author_ID| PK| Generated author identifier| Yes| Yes
+Author_Name| —| Name of the publication author| No| No
+
+5. IMPRINT
+
+Stores publication imprint and publishing information.
+
+Column| Key| Meaning| Required?| Unique?
+Imprint_ID| PK| Generated imprint identifier| Yes| Yes
+Imprint_Text| —| Original imprint description| No| No
+Imprint_City| —| City of publication| No| No
+Imprint_Country| —| Country of publication| No| No
+Imprint_Region| —| Region of publication| No| No
+Imprint_Date| —| Publication date or year| No| No
+
+6. Relationships and Cardinality
+
+Parent table| Child table| Relationship
+BORROWER_INSTITUTION| ILL_TRANSACTION| One-to-many (1:M)
+PUBLICATION| ILL_TRANSACTION| One-to-many (1:M)
+AUTHOR| PUBLICATION| One-to-many (1:M)
+IMPRINT| PUBLICATION| One-to-many (1:M)
+
+Each transaction is associated with one borrower institution and one publication in this proposed design. An institution or publication can be associated with multiple transactions.
+
+A publication can reference one author and one imprint in this simplified design. Multiple authors or imprints per publication would require a more detailed relationship model if supported by the source data.
+
+7. Design Notes
+
+1. Primary keys uniquely identify records in their respective tables.
+2. Foreign keys connect related tables and maintain referential integrity.
+3. Publication_ID, Author_ID and Imprint_ID are generated identifiers; they are not original Excel fields.
+4. Borrower_Code comes from the original dataset.
+5. The source dataset does not provide a lender institution code or lender name. A Lender_ID is therefore not included.
+6. Fields that may contain missing values are marked as not required. Their final database constraints will be confirmed after data cleaning.
+7. Original data types and Oracle data types will be documented during Phase IV.
+
+Important: This is the proposed logical design. The institution-level circulation fields and the assumed one-author/one-imprint relationships must be validated against the complete dataset before physical database implementation.

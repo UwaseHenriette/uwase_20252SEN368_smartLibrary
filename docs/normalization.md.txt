@@ -1,0 +1,384 @@
+Database Normalization – Smart Library Circulation and Reservation System
+
+1. Introduction
+
+This document explains how the selected University of Illinois Interlibrary Loan dataset will be organized into a relational database.
+
+The original dataset contains 169,890 records and 51 columns. Each record represents an interlibrary-loan transaction between borrowing and lending institutions.
+
+The purpose of normalization is to reduce data duplication, improve consistency, and establish clear relationships between tables.
+
+The original Excel file will remain unchanged in "data/raw/".
+
+2. Unnormalized Form (UNF)
+
+In the Unnormalized Form, the information is kept in one large dataset.
+
+The original Illinois dataset contains transaction information together with bibliographic and institutional details.
+
+Potential fields include:
+
+- ILL Record Number
+- ILL Date
+- ILL Year
+- Author
+- Imprint
+- Imprint City
+- Borrower State
+
+Problems in UNF
+
+- Institutional information may be repeated across many transactions.
+- Author and publication details may be repeated.
+- Updating repeated information can cause inconsistencies.
+- The large dataset is difficult to maintain as one table.
+
+3. First Normal Form (1NF)
+
+A table is in First Normal Form when:
+
+- Each column contains a single value in each cell.
+- Each row can be uniquely identified.
+- There are no repeating groups or lists stored in one field.
+
+Proposed structure
+
+ILL_TRANSACTION_1NF
+
+- ILL_Record_Number (Primary Key)
+- ILL_Date
+- ILL_Year
+- Author
+- Imprint
+- Imprint_City
+- Borrower_State
+
+The original dataset fields must be checked to identify any values containing lists or repeating groups.
+
+Dependency removed: Repeating groups and non-atomic values are separated so that each field contains one value.
+
+4. Second Normal Form (2NF)
+
+A table is in Second Normal Form when:
+
+- It is already in 1NF.
+- Every non-key attribute depends on the whole primary key.
+- There are no partial dependencies on part of a composite key.
+
+Proposed separation
+
+The transaction information and reusable descriptive information can be separated into related tables.
+
+ILL_TRANSACTION
+
+- ILL_Record_Number (Primary Key)
+- ILL_Date
+- ILL_Year
+- Borrower_ID (Foreign Key)
+- Lender_ID (Foreign Key)
+- Publication_ID (Foreign Key)
+
+INSTITUTION
+
+- Institution_ID (Primary Key)
+- Institution_Name
+- Institution_State
+
+PUBLICATION
+
+- Publication_ID (Primary Key)
+- Title
+- Author_ID (Foreign Key)
+- Imprint_ID (Foreign Key)
+
+Dependency removed: Descriptive attributes are moved away from transaction records when they depend on a separate entity rather than the complete transaction key.
+
+5. Third Normal Form (3NF)
+
+A table is in Third Normal Form when:
+
+- It is already in 2NF.
+- There are no transitive dependencies.
+- Non-key attributes depend directly on the primary key.
+
+Proposed final tables
+
+1. INSTITUTION
+
+- Institution_ID (PK)
+- Institution_Name
+- Institution_State
+
+2. ILL_TRANSACTION
+
+- ILL_Record_Number (PK)
+- ILL_Date
+- ILL_Year
+- Borrower_ID (FK)
+- Lender_ID (FK)
+- Publication_ID (FK)
+
+3. PUBLICATION
+
+- Publication_ID (PK)
+- Title
+- Author_ID (FK)
+- Imprint_ID (FK)
+
+4. AUTHOR
+
+- Author_ID (PK)
+- Author_Name
+
+5. IMPRINT
+
+- Imprint_ID (PK)
+- Imprint_Name
+- Imprint_City
+
+Dependency removed: Institution state, author details, and imprint details are stored with their respective entities instead of being repeatedly stored in transaction or publication records.
+
+6. Proposed Smart Library System Extensions
+
+The original Illinois dataset does not provide all the information needed for a complete library circulation and reservation application.
+
+The following additional tables are proposed system features and are not claimed to have come from the original dataset:
+
+- MEMBER
+- BOOK_COPY
+- LOAN
+- RESERVATION
+- FINE
+- PAYMENT
+
+These tables will support member borrowing, returns, reservations, and fine management.
+
+7. Important Data Quality Considerations
+
+The data-quality checks performed so far identified:
+
+- Total records: 169,890.
+- Total columns: 51.
+- Duplicate ILL Record Numbers: 0.
+- Total missing values across the 51 columns: 1,846,286.
+
+The missing values and other data inconsistencies will be handled during Phase IV data cleaning.
+
+8. Conclusion
+
+Normalization provides a structured way to organize the Smart Library database. The proposed design separates transactions, institutions, publications, authors, and imprints into related tables.
+
+The final database structure will be checked against the actual dataset fields before implementation.
+
+# Phase II: Data Normalization
+
+## 1. Dataset Overview
+
+The project uses the University of Illinois Interlibrary Loan Lending Dataset (2009–2013).
+
+- Source: https://databank.illinois.edu/datasets/IDB-6701059
+- Total records: 169,890
+- Total columns: 51
+- Format: Excel workbook
+- Licence: CC0
+- One record represents one interlibrary loan transaction between institutions.
+
+The original dataset is kept unchanged in `data/raw/`.
+
+## 2. Unnormalized Form (UNF)
+
+The original dataset is a wide spreadsheet containing transaction information, borrower institution details, publication information, author details, imprint information, circulation statistics, and citation information in one record.
+
+The following are three real sample records from the original dataset.
+
+| ILL Record Number | ILL Date | Borrower Code | Title | Author | Format |
+|---|---|---|---|---|---|
+| 54669178 | 2009-06 | 2783 | DIKTATURA DHE DEMOKRACIA NE SHQIPERI / | TOZAJ, NESHAT, 1943- | Monograph |
+| 58197750 | 2009-10 | 1660 | SURTOUT NE TE RETOURNE PAS : ROMAN / | BEY, MAISSA. | Monograph |
+| 52117838 | 2009-03 | 1660 | SURTOUT NE TE RETOURNE PAS : ROMAN / | BEY, MAISSA. | Monograph |
+
+The UNF structure stores different types of information together in a single wide table. Some fields also contain missing values.
+
+## 3. First Normal Form (1NF)
+
+To reach 1NF, each field must contain a single atomic value, and each transaction must have its own record.
+
+The original dataset already has one row per ILL transaction. The three sample records therefore remain separate.
+
+| ILL Record Number | ILL Date | Borrower Code | OCLC Number | Title | Author |
+|---|---|---|---|---|---|
+| 54669178 | 2009-06 | 2783 | 41176436 | DIKTATURA DHE DEMOKRACIA NE SHQIPERI / | TOZAJ, NESHAT, 1943- |
+| 58197750 | 2009-10 | 1660 | 62161473 | SURTOUT NE TE RETOURNE PAS : ROMAN / | BEY, MAISSA. |
+| 52117838 | 2009-03 | 1660 | 62161473 | SURTOUT NE TE RETOURNE PAS : ROMAN / | BEY, MAISSA. |
+
+**What changed:** Each transaction is represented by one row, and each displayed field contains one value. Missing values are retained rather than replaced with invented data.
+
+## 4. Second Normal Form (2NF)
+
+The primary key at this stage is `ILL_Record_Number`.
+
+Because this is a single-column primary key, there can be no partial dependency on only part of a composite key.
+
+Therefore, no decomposition is required specifically to remove partial dependencies when moving from 1NF to 2NF.
+
+The transaction records remain unchanged at this stage.
+
+4. Second Normal Form (2NF)
+
+The 1NF table uses "ILL_Record_Number" as its single-column primary key.
+
+A table is in 2NF when it is already in 1NF and every non-key attribute depends on the whole primary key.
+
+Because this table has a single-column primary key, partial dependencies cannot occur. Therefore, no additional decomposition is required to reach 2NF.
+
+2NF sample records
+
+ILL_Record_Number (PK)| ILL_Date| Borrower_Code| OCLC_Number| Title
+54669178| 2009-06| 2783| 41176436| DIKTATURA DHE DEMOKRACIA NE SHQIPERI
+58197750| 2009-10| 1660| 62161473| SURTOUT NE TE RETOURNE PAS
+52117838| 2009-03| 1660| 62161473| SURTOUT NE TE RETOURNE PAS
+
+Conclusion: The table remains unchanged from 1NF to 2NF because there are no partial dependencies to remove.
+
+5. Third Normal Form (3NF)
+
+A table is in 3NF when it is already in 2NF and has no transitive dependencies. This means non-key attributes must depend on the primary key, the whole key, and nothing but the key.
+
+The original dataset contains repeated institution and publication information. To reduce repetition, the data is separated into five related tables.
+
+5.1 BORROWER_INSTITUTION
+
+This table stores borrower institution information.
+
+Borrower_Code (PK)| Library_Type| State_Abbrev| State_Name| Country
+2783| Academic| NY| New York| United States
+1660| Major Academic Research| MN| Minnesota| United States
+
+5.2 AUTHOR
+
+This table stores author information separately.
+
+Author_ID (PK)| Author_Name
+A001| TOZAJ, NESHAT, 1943-
+A002| BEY, MAISSA.
+
+5.3 IMPRINT
+
+This table stores publication imprint information.
+
+Imprint_ID (PK)| Imprint_Text| Imprint_City| Imprint_Country| Imprint_Date
+I001| ALBANIA : SHTEPIA BOTUESE 'BOTA SHQIPTARE', 1996| Missing| ALBANIA| 1996
+I002| ALGER : BARZAKH, C2005.| ALGIERS| ALGERIA| 2005
+
+5.4 PUBLICATION
+
+This table stores bibliographic information and links to the author and imprint tables.
+
+Publication_ID (PK)| OCLC_Number| Title| Format| Author_ID (FK)| Imprint_ID (FK)
+P001| 41176436| DIKTATURA DHE DEMOKRACIA NE SHQIPERI| Monograph| A001| I001
+P002| 62161473| SURTOUT NE TE RETOURNE PAS| Monograph| A002| I002
+
+Publication_ID is a generated identifier for the database. It does not exist in the original Excel file.
+
+5.5 ILL_TRANSACTION
+
+This table stores each interlibrary-loan transaction.
+
+ILL_Record_Number (PK)| ILL_Date| Borrower_Code (FK)| Publication_ID (FK)
+54669178| 2009-06| 2783| P001
+58197750| 2009-10| 1660| P002
+52117838| 2009-03| 1660| P002
+
+Dependencies removed
+
+- Borrower institution details: Borrower_Code determines the institution's descriptive information. These details are stored in BORROWER_INSTITUTION instead of being repeated in every transaction.
+- Publication details: Publication_ID identifies a publication. Its bibliographic information is stored in PUBLICATION instead of being repeated in every transaction.
+- Author details: Author_ID determines Author_Name. Author information is stored in AUTHOR.
+- Imprint details: Imprint_ID determines the imprint information. These details are stored in IMPRINT.
+
+3NF conclusion
+
+The final design contains five related tables with primary keys and foreign keys. This reduces repeated information and improves data consistency. The three sample transactions show how the original records connect to the normalized tables.
+
+Note: The sample IDs P001, P002, A001, A002, I001 and I002 are illustrative database identifiers, not values from the original dataset.
+
+
+6. Raw Data to 3NF Field Mapping
+
+The following table maps all 51 original Excel columns to the proposed database tables and columns.
+
+No.| Original Excel field| Target table and column
+1| ILL Record Number| ILL_TRANSACTION.ILL_Record_Number (PK)
+2| ILL Date| ILL_TRANSACTION.ILL_Date
+3| ILL Year| ILL_TRANSACTION.ILL_Year
+4| Borrower Code| BORROWER_INSTITUTION.Borrower_Code (PK), ILL_TRANSACTION.Borrower_Code (FK)
+5| Library Type| BORROWER_INSTITUTION.Library_Type
+6| Borrower State (short abbreviation)| BORROWER_INSTITUTION.Borrower_State_Abbrev
+7| Borrower State (full name)| BORROWER_INSTITUTION.Borrower_State_Name
+8| Borrower Country| BORROWER_INSTITUTION.Borrower_Country
+9| Borrower Region| BORROWER_INSTITUTION.Borrower_Region
+10| Photocopy Flag| ILL_TRANSACTION.Photocopy_Flag
+11| OCLC Number| PUBLICATION.OCLC_Number
+12| OCLC_NUMBER_CONCAT_with Volume| PUBLICATION.OCLC_Number_With_Volume
+13| Format| PUBLICATION.Format
+14| Title| PUBLICATION.Title
+15| Author| AUTHOR.Author_Name, linked through PUBLICATION.Author_ID
+16| Imprint| IMPRINT.Imprint_Text
+17| Imprint City| IMPRINT.Imprint_City
+18| Imprint Country| IMPRINT.Imprint_Country
+19| Imprint Region| IMPRINT.Imprint_Region
+20| Imprint Date| IMPRINT.Imprint_Date
+21| Call Number Congress / Other| PUBLICATION.Call_Number_Congress_Other
+22| LC Class| PUBLICATION.LC_Class
+23| LC Subject| PUBLICATION.LC_Subject
+24| Call Number Dewey| PUBLICATION.Call_Number_Dewey
+25| Call Number Medicine| PUBLICATION.Call_Number_Medicine
+26| Language| PUBLICATION.Language
+27| Language Region| PUBLICATION.Language_Region
+28| Lang: CTL/LCTL/N/A| PUBLICATION.Language_Category
+29| Lang: ENG / NON-ENG / N/A| PUBLICATION.Language_Group
+30| 2009-2013 ILL Circulation| BORROWER_INSTITUTION.ILL_Circulation_2009_2013
+31| 2009-2013 Total Circulation| BORROWER_INSTITUTION.Total_Circulation_2009_2013
+32| 2009-2013 Local Circulation| BORROWER_INSTITUTION.Local_Circulation_2009_2013
+33| Total OCLC Library Holdings| BORROWER_INSTITUTION.Total_OCLC_Library_Holdings
+34| ISBN| PUBLICATION.ISBN
+35| ISSN| PUBLICATION.ISSN
+36| Maximum Cost| ILL_TRANSACTION.Maximum_Cost
+37| Lending Charges| ILL_TRANSACTION.Lending_Charges
+38| Article (Citation)| ILL_TRANSACTION.Article_Citation
+39| Date (Citation)| ILL_TRANSACTION.Citation_Date
+40| Number (Citation)| ILL_TRANSACTION.Citation_Number
+41| Pages (Citation)| ILL_TRANSACTION.Citation_Pages
+42| Volume (Citation)| ILL_TRANSACTION.Citation_Volume
+43| Dissertation Notes| PUBLICATION.Dissertation_Notes
+44| Received Before This Month| ILL_TRANSACTION.Received_Before_This_Month
+45| Received This Month| ILL_TRANSACTION.Received_This_Month
+46| Series Notes| PUBLICATION.Series_Notes
+47| Electronic Link| PUBLICATION.Electronic_Link
+48| Lender Received Date| ILL_TRANSACTION.Lender_Received_Date
+49| Lender Filled Date| ILL_TRANSACTION.Lender_Filled_Date
+50| Lender Unfilled Date| ILL_TRANSACTION.Lender_Unfilled_Date
+51| Borrower Completed Date| ILL_TRANSACTION.Borrower_Completed_Date
+
+Mapping notes
+
+1. All 51 original fields are accounted for. No source field is intentionally dropped.
+2. Publication_ID, Author_ID and Imprint_ID are generated database identifiers. They are not original Excel fields.
+3. The original data contains borrower information but does not provide a lender institution code or name. Therefore, a Lender_ID is not created from the available source data.
+4. The circulation and holdings fields are provisionally assigned to BORROWER_INSTITUTION. Their relationship to Borrower_Code must be checked before final implementation.
+5. The original two Borrower State columns have different meanings: one contains abbreviations and the other contains full state names.
+6. The proposed target columns must be checked against the actual values and dependencies in the source data before creating the database tables.
+
+Phase IV data conversion checklist
+
+The following conversions should be checked during data cleaning and database loading:
+
+- Convert date fields into suitable DATE values where the original data provides complete dates.
+- ILL Date contains year and month information, so it may require a suitable representation rather than assuming it contains a complete day.
+- Convert numeric identifiers carefully, preserving leading zeros if present.
+- Convert circulation and holdings values into NUMBER where appropriate.
+- Clean Maximum Cost and Lending Charges before converting them into numeric amounts. Values such as 50IFM, 25.00IFM and $35IFM require special handling.
+- Check missing values before inserting records into the database.
+- Check OCLC Number and ISBN values for consistency and uniqueness where appropriate.
+
+These conversions and cleaning activities will be completed in Phase IV, not by changing the original raw dataset in Phase II.S
