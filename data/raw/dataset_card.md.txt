@@ -1,0 +1,19 @@
+Licence: CC0 (Creative Commons Zero)
+Source: https://databank.illions.edu/datasets/IDB-6701059
+Format: Microsoft Excel (.xlsx)
+Size: Approximately 54MB 
+Date collected: 18 November 2026 
+What one record represents:
+One record represents an interlibrary-loan transaction between borrowing and lending institutions, incuding related bibliographic and transaction details.
+
+## Data Quality checks
+
+### Duplicate record numbers
+- Column checked: ILL Record Number
+- Duplicate values found: 0
+-Observation: No duplicate ILL Record Numbers were found
+
+## Missing values
+
+-Total missing values across 51 column: 1,846,286
+-Observation: missing values are present in several dataset fields and will be addressed during phase IV data cleaning
